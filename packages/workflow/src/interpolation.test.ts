@@ -30,6 +30,28 @@ describe("interpolate", () => {
     expect(interpolate("!ref($.event.data.tags)", vars)).toEqual(["a", "b"]);
   });
 
+  it("keeps dollar signs in interpolated values literal", () => {
+    const dollarVars = {
+      event: { data: { pricing: { label: "$$" }, note: "costs $& more" } },
+    };
+    expect(interpolate("Price: !ref($.event.data.pricing)", dollarVars)).toEqual(
+      'Price: {"label":"$$"}',
+    );
+    expect(interpolate("Note: !ref($.event.data.note)", dollarVars)).toEqual(
+      "Note: costs $& more",
+    );
+  });
+
+  it("renders null and missing values as text", () => {
+    const nullVars = { event: { data: { value: null } } };
+    expect(interpolate('{"value": !ref($.event.data.value)}', nullVars)).toEqual(
+      '{"value": null}',
+    );
+    expect(interpolate("Got: !ref($.event.data.missing)", nullVars)).toEqual(
+      "Got: undefined",
+    );
+  });
+
   it("stringifies objects interpolated inside object values", () => {
     expect(
       interpolate({ label: "User data: !ref($.event.data.user)" }, vars),
