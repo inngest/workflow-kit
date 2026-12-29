@@ -78,7 +78,7 @@ export function interpolate(value: any, vars: Record<string, any>) {
   while (foundRefs.length > 0) {
     // Replace the ref with the interpolated value.
     let { path: jsonPath, ref: substr } = foundRefs.shift() ?? { path: "", ref: "" };
-    result = result.replace(substr, interpolatedRefValue(jsonPath, vars))
+    result = result.replace(substr, () => valueToString(interpolatedRefValue(jsonPath, vars)))
   }
 
   return result
@@ -120,7 +120,7 @@ function interpolateObject(value: Object, vars: Record<string, any>) {
       let foundRefs = refs(value);
       while (foundRefs.length > 0) {
         let { path, ref } = foundRefs.shift()!;
-        value = value.replace(ref, interpolatedRefValue(path, vars));
+        value = value.replace(ref, () => valueToString(interpolatedRefValue(path, vars)));
       }
       obj[key] = value;
     } else if (typeof value === "object" && value !== null) {
@@ -132,6 +132,13 @@ function interpolateObject(value: Object, vars: Record<string, any>) {
   return result;
 }
 
+
+function valueToString(value: any): string {
+  if (typeof value === "object" && value !== null) {
+    return JSON.stringify(value);
+  }
+  return String(value);
+}
 
 function interpolatedRefValue(path: string, vars: Record<string, any>) {
   const value = JSONPath.query(vars, path)
